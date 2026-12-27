@@ -16,7 +16,7 @@ import qs.daemons
 ShellRoot {
     id: root
 
-    settings.watchFiles: false
+    settings.watchFiles: true
 
     Component.onCompleted: {
         // Force certain singletons to load on shell init instead of lazily
