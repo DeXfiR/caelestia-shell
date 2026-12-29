@@ -142,10 +142,10 @@ Item {
                         Layout.fillWidth: true
                     }
 
-                    LyricsAndSelector {
-                        Layout.fillHeight: true
-                        implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
-                    }
+ //                   LyricsAndSelector {
+ //                       Layout.fillHeight: true
+ //                       implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
+ //                   }
                 }
             }
         }
