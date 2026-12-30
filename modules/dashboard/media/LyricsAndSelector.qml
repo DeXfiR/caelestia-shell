@@ -10,120 +10,142 @@ import qs.services
 import qs.utils
 
 Item {
+    id: root
+
     required property ScreenState screenState
 
-    ColumnLayout {
-        id: layout
-
+    Loader {
         anchors.fill: parent
         anchors.leftMargin: Tokens.padding.medium
-        spacing: Tokens.spacing.medium
+        anchors.bottomMargin: buttons.height + Tokens.spacing.medium
 
-        RowLayout {
-            Layout.bottomMargin: -Tokens.spacing.medium
-            spacing: Tokens.spacing.medium
-            z: 1
+        opacity: root.screenState.mediaShowGif ? 0 : 1
+        active: opacity > 0                  // stays loaded during the fade
+        enabled: !root.screenState.mediaShowGif   // no clicks while fading out
 
-            MediaGif {
-                onClicked: screenState.mediaShowGif = !screenState.mediaShowGif
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultSpatial
             }
-            MaterialIcon {
-                visible: !screenState.mediaShowGif
-
-                Layout.topMargin: Math.round(fontInfo.pointSize * 0.12)
-                text: "lyrics"
-                fontStyle: Tokens.font.icon.medium
-            }
-
-            StyledText {
-                visible: !screenState.mediaShowGif
-
-                Layout.fillWidth: true
-                text: Tr.tr("Lyrics")
-                font: Tokens.font.title.medium
-            }
-
-            LyricsInfo {
-                visible: !screenState.mediaShowGif
-            }
-
         }
 
-        Item {
-            id: contentArea
+        sourceComponent: ColumnLayout {
+            spacing: Tokens.spacing.medium
+
+            RowLayout {
+                Layout.bottomMargin: -Tokens.spacing.medium
+                spacing: Tokens.spacing.medium
+                z: 1
+
+                MaterialIcon {
+                    Layout.topMargin: Math.round(fontInfo.pointSize * 0.12)
+                    text: "lyrics"
+                    fontStyle: Tokens.font.icon.medium
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Tr.tr("Lyrics")
+                    font: Tokens.font.title.medium
+                }
+
+                LyricsInfo {}
+            }
+
+            LyricList {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+            }
+        }
+    }
+
+    AnimatedImage {
+        anchors.fill: parent
+        anchors.bottomMargin: buttons.height + Tokens.spacing.medium
+
+        opacity: root.screenState.mediaShowGif ? 1 : 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultSpatial
+            }
+        }
+
+        playing: Players.active?.isPlaying ?? false
+        speed: 1
+        source: Paths.absolutePath(Config.paths.mediaGif)
+        asynchronous: true
+        fillMode: AnimatedImage.PreserveAspectFit
+    }
+
+    RowLayout {
+        id: buttons
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+        anchors.leftMargin: Tokens.padding.medium
+
+        IconTextButton {
+            id: playerButton
 
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
 
-            AnimatedImage {
-                anchors.fill: parent
-
-                opacity: screenState.mediaShowGif ? 1 : 0
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 400
-                        easing.type: Easing.InOutCubic
-                    }
-                }
-
-                playing: Players.active?.isPlaying ?? false
-                speed: 1
-                source: Paths.absolutePath(Config.paths.mediaGif)
-                asynchronous: true
-                fillMode: AnimatedImage.PreserveAspectFit
-            }
-
-            ColumnLayout {
-                id: lyricsLayer
-
-                width: parent.width
-                height: parent.height
-
-                y: screenState.mediaShowGif ? contentArea.height : 0
-
-                Behavior on y {
-                    NumberAnimation {
-                        duration: 400
-                        easing.type: Easing.InOutCubic
-                    }
-                }
-
-                LyricList {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                }
-            }
-        }
-
-        SplitButton {
-            Layout.alignment: Qt.AlignHCenter
-
-            type: SplitButton.Tonal
+            type: TextButton.Tonal
+            checked: playerMenu.expanded
             disabled: !Players.list.length
-            active: menuItems.find(m => m.modelData === Players.active) ?? menuItems[0] ?? null
-            menu.onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
 
-            menuItems: playerList.instances
-            fallbackIcon: "music_off"
-            fallbackText: Tr.trCtx("No players", "no media players active")
+            icon: playerMenu.active?.activeIcon ?? "music_off"
+            text: playerMenu.active?.activeText ?? Tr.trCtx("No players", "no media players active")
 
-            minLeftWidth: layout.width - expandBtn.implicitWidth - spacing
-            label.Layout.maximumWidth: minLeftWidth - iconLabel.implicitWidth - textRow.spacing - textRow.anchors.horizontalCenterOffset / 2 - horizontalPadding * 2
+            onClicked: playerMenu.expanded = !playerMenu.expanded
+
+            label.Layout.maximumWidth: playerButton.width
+            - playerButton.iconLabel.implicitWidth
+            - playerButton.spacing
+            - playerButton.horizontalPadding * 2
+
+            iconLabel.animate: true
+            iconLabel.fill: 1
+            label.animate: true
+
             label.elide: Text.ElideRight
-
-            stateLayer.disabled: false
-            menuOnTop: true
-
-            Variants {
-                id: playerList
-
-                model: Players.list
-
-                PlayerItem {}
-            }
         }
+
+        IconButton {
+            type: IconButton.Tonal
+
+            Layout.preferredHeight: playerButton.height
+            Layout.preferredWidth: playerButton.height
+
+            icon: "lyrics"
+            checked: !root.screenState.mediaShowGif
+
+            onClicked: root.screenState.mediaShowGif = !root.screenState.mediaShowGif
+        }
+    }
+
+    Menu {
+        id: playerMenu
+
+        attachTo: playerButton
+        attachSideY: Menu.Top
+        thisSideY: Menu.Bottom
+        marginY: -Tokens.spacing.small
+
+        items: playerList.instances
+        active: items.find(m => m.modelData === Players.active) ?? items[0] ?? null
+
+        onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
+    }
+
+    Variants {
+        id: playerList
+
+        model: Players.list
+
+        PlayerItem {}
     }
 
     component PlayerItem: MenuItem {
