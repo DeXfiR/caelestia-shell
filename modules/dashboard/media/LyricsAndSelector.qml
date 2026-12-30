@@ -7,8 +7,11 @@ import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 
 Item {
+    required property ScreenState screenState
+
     ColumnLayout {
         id: layout
 
@@ -21,24 +24,77 @@ Item {
             spacing: Tokens.spacing.medium
             z: 1
 
+            MediaGif {
+                onClicked: screenState.mediaShowGif = !screenState.mediaShowGif
+            }
             MaterialIcon {
+                visible: !screenState.mediaShowGif
+
                 Layout.topMargin: Math.round(fontInfo.pointSize * 0.12)
                 text: "lyrics"
                 fontStyle: Tokens.font.icon.medium
             }
 
             StyledText {
+                visible: !screenState.mediaShowGif
+
                 Layout.fillWidth: true
                 text: Tr.tr("Lyrics")
                 font: Tokens.font.title.medium
             }
 
-            LyricsInfo {}
+            LyricsInfo {
+                visible: !screenState.mediaShowGif
+            }
+
         }
 
-        LyricList {
+        Item {
+            id: contentArea
+
             Layout.fillWidth: true
             Layout.fillHeight: true
+            clip: true
+
+            AnimatedImage {
+                anchors.fill: parent
+
+                opacity: screenState.mediaShowGif ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 400
+                        easing.type: Easing.InOutCubic
+                    }
+                }
+
+                playing: Players.active?.isPlaying ?? false
+                speed: 1
+                source: Paths.absolutePath(Config.paths.mediaGif)
+                asynchronous: true
+                fillMode: AnimatedImage.PreserveAspectFit
+            }
+
+            ColumnLayout {
+                id: lyricsLayer
+
+                width: parent.width
+                height: parent.height
+
+                y: screenState.mediaShowGif ? contentArea.height : 0
+
+                Behavior on y {
+                    NumberAnimation {
+                        duration: 400
+                        easing.type: Easing.InOutCubic
+                    }
+                }
+
+                LyricList {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
+            }
         }
 
         SplitButton {
@@ -57,7 +113,7 @@ Item {
             label.Layout.maximumWidth: minLeftWidth - iconLabel.implicitWidth - textRow.spacing - textRow.anchors.horizontalCenterOffset / 2 - horizontalPadding * 2
             label.elide: Text.ElideRight
 
-            stateLayer.disabled: true
+            stateLayer.disabled: false
             menuOnTop: true
 
             Variants {
