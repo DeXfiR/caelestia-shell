@@ -56,7 +56,7 @@ Item {
         sweepAngle: Tokens.sizes.dashboard.mediaProgressSweep
         value: root.playerProgress
 
-        wavy: true
+        wavy: false
         waveFrequency: 8
         waveDuration: 2000
         wavePaused: !Players.active?.isPlaying

@@ -42,11 +42,11 @@ Item {
             id: shape
 
             implicitSize: root.width
-            shape: MaterialShape.Cookie12Sided
+            shape: MaterialShape.Circle
             color: Qt.alpha(root.fallbackColour, 1)
 
             Anim on rotation {
-                running: true
+                running: false
                 paused: !Players.active?.isPlaying
                 from: 360
                 to: 0
