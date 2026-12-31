@@ -59,21 +59,17 @@ Item {
         }
     }
 
-    Loader {
+    AnimatedImage {
         anchors.fill: parent
         anchors.leftMargin: Tokens.padding.medium
         anchors.bottomMargin: buttons.height + Tokens.spacing.medium
 
         opacity: root.screenState.showLyrics ? 0 : 1
-        active: opacity > 0
 
-        sourceComponent: AnimatedImage {
-            playing: Players.active?.isPlaying ?? false
-            speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment
-            source: Paths.absolutePath(Config.paths.mediaGif)
-            asynchronous: true
-            fillMode: AnimatedImage.PreserveAspectFit
-        }
+        playing: Players.active?.isPlaying ?? false
+        source: Paths.absolutePath(Config.paths.mediaGif)
+        asynchronous: true
+        fillMode: AnimatedImage.PreserveAspectFit
 
         Behavior on opacity {
             Anim {
